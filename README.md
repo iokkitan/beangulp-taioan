@@ -28,37 +28,35 @@ A Beangulp extension providing importers for Taiwanese financial institutions, i
 - **Fubon Securities** (富邦證券)
 - **Cathay Securities** (國泰證券)
 
-## Installation
+## Quick Start (5 Minutes)
 
-### From PyPI (when published)
-```bash
-pip install beangulp-taioan
-```
+### 1. Installation & Setup
 
-### For Development
 ```bash
-# Clone the repository
+# Clone and enter
 git clone https://github.com/yourusername/beangulp-taioan.git
 cd beangulp-taioan
 
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# Install in development mode
-pip install -e ".[dev]"
+# Initialize development environment (creates venv and installs deps)
+make init
+source .venv/bin/activate
 ```
 
-## Quick Start
+### 2. Try the Example
 
-### 1. Basic Usage
+```bash
+# Run the included example to extract transactions from sample data
+make run-example
+```
+
+### 3. Basic Usage in Your Own Script
 
 ```python
-from beangulp_taioan.banks import CathaybankImporter
+from beangulp_taioan.banks import CathayBankImporter
 from beangulp import extract
 
 # Create an importer
-importer = CathaybankImporter('Assets:CathayBank:Checking')
+importer = CathayBankImporter('Assets:CathayBank:Checking')
 
 # Extract transactions from CSV files
 entries, errors, _ = extract([importer], ['path/to/downloads/'])
@@ -68,218 +66,54 @@ for entry in entries:
     print(entry)
 ```
 
-### 2. Configuration File
-
-Create an `import_config.py` file:
-
-```python
-import beangulp
-from beangulp_taioan.banks import CathaybankImporter, ESunBankImporter
-from beangulp_taioan.credit_cards import CathayCardImporter
-
-IMPORTERS = [
-    CathaybankImporter('Assets:TW:CathayBank:Checking'),
-    ESunBankImporter('Assets:TW:ESun:Checking'),
-    CathayCardImporter(
-        account='Liabilities:TW:CathayCard',
-        expenses_account='Expenses:Unknown'
-    ),
-]
-
-if __name__ == '__main__':
-    ingest = beangulp.Ingest(IMPORTERS)
-    ingest()
-```
-
-Then run it directly to extract transactions:
-
-```bash
-python import_config.py extract path/to/downloads/
-```
-
-### 3. Run Example
-
-```bash
-# Try the included example
-python examples/import_example.py extract examples/sample_data/
-```
-
-## CSV Format Examples
-
-### Bank Statement (Cathay United Bank)
-```csv
-交易日期,摘要說明,支出,收入,餘額
-2024/01/05,ATM提款,5000,,45000
-2024/01/08,薪資轉帳,,50000,95000
-```
-
-### Credit Card (Cathay Card)
-```csv
-交易日期,記帳日期,消費地點,消費金額,交易幣別
-2024/01/03,2024/01/05,全家便利商店,120,TWD
-2024/01/07,2024/01/09,誠品書店,850,TWD
-```
-
-### Securities (Fubon Securities)
-```csv
-交易日期,股票代號,股票名稱,買賣別,成交價,成交股數,成交金額,手續費,交易稅,淨收付金額
-2024/01/08,2330,台積電,買進,580,1000,580000,823,0,580823
-```
-
-## Development
-
-### Setup Development Environment
-
-```bash
-# Quick setup
-make init
-
-# Or manually
-python -m venv .venv
-source .venv/bin/activate
-make install-dev
-```
-
-### Running Tests
-
-```bash
-# Run all tests
-make test
-
-# Run with coverage
-make test-cov
-
-# Or use pytest directly
-pytest -v
-```
-
-### Code Quality
-
-```bash
-# Format code
-make format
-
-# Lint code
-make lint
-
-# Quick check (format + lint + test)
-./dev.sh check
-```
-
-### Development Scripts
-
-The repository includes helpful scripts:
-
-- **Makefile**: Common development tasks
-  - `make help` - Show all available commands
-  - `make test` - Run tests
-  - `make format` - Format code
-  - `make lint` - Lint code
-
-- **dev.sh**: Quick development workflow
-  - `./dev.sh setup` - Set up environment
-  - `./dev.sh test` - Run tests
-  - `./dev.sh check` - Full check (format, lint, test)
-
 ## Project Structure
 
 ```
 beangulp-taioan/
 ├── src/beangulp_taioan/
-│   ├── __init__.py
-│   ├── common.py              # Shared utilities
-│   ├── banks/                 # Bank importers
-│   │   ├── cathay.py
-│   │   ├── firstbank.py
-│   │   └── esun.py
-│   ├── credit_cards/          # Credit card importers
-│   │   ├── cathay.py
-│   │   └── cub.py
-│   └── securities/            # Securities importers
-│       ├── fubon.py
-│       └── cathay.py
-├── tests/                     # Test suite
-├── examples/                  # Usage examples
-│   ├── import_example.py
-│   ├── import_config.py
-│   └── sample_data/          # Sample CSV files
-├── pyproject.toml            # Project configuration
-├── Makefile                  # Development tasks
-└── dev.sh                    # Development helper script
+│   ├── common.py              # Taiwan-specific utilities (ROC date, TWD amounts)
+│   ├── banks/                 # Bank importers (Cathay, First, E.Sun)
+│   ├── credit_cards/          # Credit card importers (Cathay, CTBC)
+│   └── securities/            # Securities importers (Fubon, Cathay)
+├── tests/                     # Complete test suite
+├── examples/                  # Usage examples & sample data
+├── pyproject.toml            # Project metadata
+└── Makefile                  # Development task automation
+```
+
+## Development Workflow
+
+We use `make` for all development tasks.
+
+```bash
+make help           # Show all available commands
+make test           # Run tests
+make format         # Format code (black + ruff)
+make lint           # Lint code (ruff + mypy)
+make check          # Run all checks (format + lint + test)
 ```
 
 ## Adding New Importers
 
-To add a new importer:
-
-1. Create a new file in the appropriate directory (banks/credit_cards/securities)
-2. Inherit from `Importer` and `TaiwanImporterMixin`
-3. Implement the required methods: `identify()` and `extract()`
-4. Add tests in the `tests/` directory
-5. Update the `__init__.py` to export your importer
-
-Example:
-
-```python
-from beangulp import Importer
-from beangulp_taioan.common import TaiwanImporterMixin
-
-class MyBankImporter(Importer, TaiwanImporterMixin):
-    def __init__(self, account: str):
-        self.account = account
-        self.currency = "TWD"
-    
-    def identify(self, filepath) -> bool:
-        # Identify if file matches this importer
-        pass
-    
-    def extract(self, filepath, existing=None):
-        # Extract transactions from file
-        pass
-```
+1. **Template**: Copy an existing importer from `src/beangulp_taioan/banks/` or `credit_cards/`.
+2. **Inherit**: Ensure your class inherits from `Importer` and `TaiwanImporterMixin`.
+3. **Implement**:
+   - `identify(self, filepath)`: Return `True` if the file matches this institution.
+   - `extract(self, filepath, existing=None)`: Parse the file and return Beancount entries.
+4. **Register**: Add your importer to the corresponding `__init__.py`.
+5. **Test**: Add a test case in `tests/` and run `make test`.
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## Iterating with LLMs
-
-This project is designed to be LLM-friendly for easy iteration:
-
-- **Clear Structure**: Modular design with separate files for each importer
-- **Comprehensive Tests**: Test suite to verify changes
-- **Examples**: Working examples to test against
-- **Documentation**: Inline comments and docstrings
-- **Dev Scripts**: Quick commands for testing and validation
-
-### Tips for LLM Collaboration
-
-1. **Test Changes**: Always run `make test` after making changes
-2. **Use Examples**: Test with `python examples/import_example.py`
-3. **Check Format**: Run `make format` before committing
-4. **Add Tests**: Add tests for new features in `tests/`
+1. Fork the repository.
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`).
+3. Run `make check` to ensure everything is correct.
+4. Commit your changes (`git commit -m 'Add some AmazingFeature'`).
+5. Push to the branch and open a Pull Request.
 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- Built on top of [Beangulp](https://github.com/beancount/beangulp)
-- Inspired by the Beancount community
-- Designed for the Taiwanese accounting ecosystem
-
-## Support
-
-- 📫 Open an issue on GitHub
-- 💬 Discussions and questions welcome
-- 🐛 Bug reports appreciated
 
 ---
 

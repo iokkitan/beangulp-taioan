@@ -1,0 +1,65 @@
+# beangulp-taioan LLM Context Guide
+
+## Project Purpose
+Python package providing **Beangulp importers** for Taiwanese financial institutions. Converts Taiwan-specific CSV/PDF exports into Beancount transaction entries.
+
+## Core Architecture
+
+### 1. Common Layer (`src/beangulp_taioan/common.py`)
+- `parse_taiwan_date()`: Handles Western (2024/01/15) and ROC calendar (113/01/15 = 2024).
+- `parse_taiwan_amount()`: Parses TWD amounts with commas, parentheses for negatives, currency symbols.
+- `clean_description()`: Normalizes transaction descriptions.
+- `TaiwanImporterMixin`: Base class providing `account()` and `get_currency()`.
+
+### 2. Importer Pattern
+All importers follow this structure:
+```python
+class XImporter(TaiwanImporterMixin, Importer):
+    def __init__(self, account: str, **kwargs):
+        self._account = account
+        self.currency = "TWD"
+        
+    def identify(self, filepath) -> bool:
+        # Detect file type
+        
+    def extract(self, filepath, existing=None) -> List[data.Entry]:
+        # Parse and return Beancount transactions
+```
+
+### 3. Module Organization
+- `banks/`: Bank statement importers (often PDF).
+- `credit_cards/`: Credit card CSV importers.
+- `securities/`: Stock trading CSV importers.
+
+## File Format Patterns
+
+### CSV Importers
+- **Encoding**: Always use `encoding="utf-8-sig"` (BOM handling).
+- **Identify**: Check CSV headers for institution-specific column names.
+
+### PDF Importers
+- **Identify**: Use `pdfplumber`, check for bank name + date format regex.
+- **Extract**: Extract text, parse with regex patterns for transaction tables.
+
+## Taiwan-Specific Handling
+- **ROC Calendar**: Year + 1911 = Western year (113 → 2024).
+- **Date Format**: `YYYY/MM/DD` or `YYY/MM/DD` (ROC).
+- **Currency**: TWD (New Taiwan Dollar).
+- **Amount Negatives**: Parentheses `(1,234)` = -1234.
+
+## Development Workflow
+- `make test`: Run pytest.
+- `make check`: Run format, lint, and test.
+- `make run-example`: Test with sample data in `examples/sample_data/`.
+
+## Adding New Importers
+1. Copy template from similar importer.
+2. Implement `identify()` and `extract()`.
+3. Register in corresponding `__init__.py`.
+4. Add tests in `tests/`.
+
+## Anti-Patterns to Avoid
+- ❌ Don't hardcode accounts in importer classes.
+- ❌ Don't assume UTF-8 without BOM for CSVs (use `utf-8-sig`).
+- ❌ Don't parse dates without ROC calendar support.
+- ❌ Don't forget to handle empty/zero amounts (skip them).

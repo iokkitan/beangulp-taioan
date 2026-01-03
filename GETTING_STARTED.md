@@ -176,8 +176,8 @@ python examples/import_example.py
 3. Create config file `config.py`:
    ```python
    import beangulp
-   from beangulp_taioan.banks import CathaybankImporter
-   IMPORTERS = [CathaybankImporter('Assets:MyBank:Checking')]
+   from beangulp_taioan.banks import CathayBankImporter
+   IMPORTERS = [CathayBankImporter('Assets:MyBank:Checking')]
    if __name__ == '__main__':
        ingest = beangulp.Ingest(IMPORTERS)
        ingest()

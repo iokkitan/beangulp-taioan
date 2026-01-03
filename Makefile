@@ -31,6 +31,8 @@ format:  ## Format code with black and ruff
 	$(PYTHON) -m black src/ tests/ examples/
 	$(PYTHON) -m ruff check --fix src/ tests/
 
+check: format lint test ## Run all checks (format, lint, test)
+
 clean:  ## Clean build artifacts
 	rm -rf build/
 	rm -rf dist/
