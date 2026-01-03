@@ -12,7 +12,7 @@ from beangulp_taioan.securities import *
 
 __all__ = [
     # Banks
-    "CathaybankImporter",
+    "CathayBankImporter",
     "FirstBankImporter",
     "ESunBankImporter",
     # Credit Cards

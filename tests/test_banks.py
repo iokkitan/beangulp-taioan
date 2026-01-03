@@ -1,69 +1,70 @@
-"""Tests for Cathay United Bank importer."""
+"""Tests for Cathay United Bank (Nov 2021+) PDF importer."""
 
+import os
 from datetime import date
 from decimal import Decimal
 
 import pytest
+from beancount.core import data
 
-from beangulp_taioan.banks.cathay import CathaybankImporter
+from beangulp_taioan.banks.cathay import CathayBankImporter
 
 
 @pytest.fixture
-def sample_csv(tmp_path):
-    """Create a sample CSV file for testing."""
-    csv_content = """交易日期,摘要說明,支出,收入,餘額
-2024/01/05,ATM提款,5000,,45000
-2024/01/08,薪資轉帳,,50000,95000
-2024/01/10,超商消費,150,,94850
-"""
-    csv_file = tmp_path / "cathay_sample.csv"
-    csv_file.write_text(csv_content, encoding="utf-8")
-    return csv_file
+def sample_pdf_path():
+    """Return the path to the sample PDF file."""
+    return os.path.join(os.path.dirname(__file__), "..", "examples", "sample_data", "202210.pdf")
 
 
-class TestCathaybankImporter:
-    """Tests for CathaybankImporter."""
+class TestCathayBankImporter:
+    """Tests for CathayBankImporter."""
 
-    def test_identify_valid_file(self, sample_csv):
-        """Test that importer identifies valid Cathay Bank CSV."""
-        importer = CathaybankImporter("Assets:CathayBank:Checking")
-        assert importer.identify(sample_csv) is True
+    def test_identify_valid_file(self, sample_pdf_path):
+        """Test that importer identifies valid Cathay Bank PDF."""
+        importer = CathayBankImporter("Assets:Bank:Cathay:Checking")
+        assert importer.identify(sample_pdf_path) is True
 
     def test_identify_invalid_file(self, tmp_path):
-        """Test that importer rejects invalid CSV."""
-        invalid_csv = tmp_path / "invalid.csv"
-        invalid_csv.write_text("wrong,headers\n1,2\n", encoding="utf-8")
+        """Test that importer rejects invalid files."""
+        invalid_file = tmp_path / "invalid.txt"
+        invalid_file.write_text("not a pdf")
 
-        importer = CathaybankImporter("Assets:CathayBank:Checking")
-        assert importer.identify(invalid_csv) is False
+        importer = CathayBankImporter("Assets:Bank:Cathay:Checking")
+        assert importer.identify(str(invalid_file)) is False
 
-    def test_extract_transactions(self, sample_csv):
-        """Test extracting transactions from CSV."""
-        importer = CathaybankImporter("Assets:CathayBank:Checking")
-        entries = importer.extract(sample_csv)
+    def test_extract_transactions(self, sample_pdf_path):
+        """Test extracting transactions from PDF."""
+        importer = CathayBankImporter("Assets:Bank:Cathay:Checking")
+        entries = importer.extract(sample_pdf_path)
 
-        # Should have 3 transactions
-        assert len(entries) == 3
+        # Expected: 4 transactions and 1 balance entry
+        transactions = [e for e in entries if isinstance(e, data.Transaction)]
+        balances = [e for e in entries if isinstance(e, data.Balance)]
 
-        # Check first transaction (ATM withdrawal)
-        txn = entries[0]
-        assert txn.date == date(2024, 1, 5)
-        assert "ATM提款" in txn.narration
-        assert len(txn.postings) == 2
-        assert txn.postings[0].units.number == Decimal("-5000")
-        assert txn.postings[1].account == "Expenses:Unknown"
-        assert txn.postings[1].units.number == Decimal("5000")
+        assert len(transactions) == 4
+        assert len(balances) == 1
 
-        # Check second transaction (salary)
-        txn = entries[1]
-        assert txn.date == date(2024, 1, 8)
-        assert len(txn.postings) == 2
-        assert txn.postings[0].units.number == Decimal("50000")
+        # Check first transaction (2022/10/03 信用卡款 +300)
+        txn = transactions[0]
+        assert txn.date == date(2022, 10, 3)
+        assert "信用卡款" in txn.narration
+        assert txn.postings[0].units.number == Decimal("300")
         assert txn.postings[1].account == "Income:Unknown"
-        assert txn.postings[1].units.number == Decimal("-50000")
 
-    def test_filename_generation(self, sample_csv):
+        # Check fourth transaction (2022/10/20 電子轉出 -1,220,000)
+        txn = transactions[3]
+        assert txn.date == date(2022, 10, 20)
+        assert "電子轉出" in txn.narration
+        assert txn.postings[0].units.number == Decimal("-1220000")
+        assert txn.postings[1].account == "Expenses:Unknown"
+
+        # Check balance entry
+        bal = balances[0]
+        assert bal.date == date(2022, 11, 1)
+        assert bal.amount.number == Decimal("1788")
+
+    def test_filename_generation(self, sample_pdf_path):
         """Test filename generation."""
-        importer = CathaybankImporter("Assets:CathayBank:Checking")
-        filename = importer.filename(sample_csv)
-        assert filename.startswith("cathaybank.")
+        importer = CathayBankImporter("Assets:Bank:Cathay:Checking")
+        filename = importer.filename(sample_pdf_path)
+        assert filename == "cathay.202210.pdf"

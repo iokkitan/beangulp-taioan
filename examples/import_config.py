@@ -6,7 +6,7 @@ Run this script directly to use the beangulp CLI:
 """
 
 import beangulp
-from beangulp_taioan.banks import CathaybankImporter, FirstBankImporter, ESunBankImporter
+from beangulp_taioan.banks import CathayBankImporter, FirstBankImporter, ESunBankImporter
 from beangulp_taioan.credit_cards import CathayCardImporter, CubCardImporter
 from beangulp_taioan.securities import FubonSecuritiesImporter, CathaySecuritiesImporter
 
@@ -14,7 +14,7 @@ from beangulp_taioan.securities import FubonSecuritiesImporter, CathaySecurities
 # Configure your importers
 IMPORTERS = [
     # Bank accounts
-    CathaybankImporter(account="Assets:TW:CathayBank:Checking", currency="TWD"),
+    CathayBankImporter(account="Assets:TW:CathayBank:Checking", currency="TWD"),
     FirstBankImporter(account="Assets:TW:FirstBank:Savings", currency="TWD"),
     ESunBankImporter(account="Assets:TW:ESun:Checking", currency="TWD"),
     # Credit cards

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import beangulp
 from beangulp_taioan.banks import (
-    CathaybankImporter,
+    CathayBankImporter,
     CathayBankPreNov2021Importer,
     FirstBankImporter,
     ESunBankImporter,
@@ -23,7 +23,7 @@ def get_importers():
     """Define and return the list of importers."""
     return [
         # Banks
-        CathaybankImporter("Assets:CathayBank:Checking"),
+        CathayBankImporter("Assets:CathayBank:Checking"),
         CathayBankPreNov2021Importer("Assets:CathayBank:Checking"),
         FirstBankImporter("Assets:FirstBank:Savings"),
         ESunBankImporter("Assets:ESun:Checking"),
