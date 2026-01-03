@@ -1,0 +1,3 @@
+# Core dependencies
+beancount>=2.3.0
+beangulp>=0.1.0
