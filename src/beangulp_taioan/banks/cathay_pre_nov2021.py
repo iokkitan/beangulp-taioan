@@ -67,6 +67,21 @@ class CathayBankPreNov2021Importer(TaiwanImporterMixin, Importer):
             first_page_text = pdf.pages[0].extract_text() or ""
             statement_date = self._extract_statement_date(first_page_text)
 
+            # Add balance assertion
+            last_balance = self._extract_last_balance(pdf)
+            if last_balance is not None and statement_date:
+                balance_date = statement_date.date() + timedelta(days=1)
+                entries.append(
+                    data.Balance(
+                        meta=data.new_metadata(os.path.basename(filepath), 0),
+                        date=balance_date,
+                        account=self.account(filepath),
+                        amount=amount.Amount(last_balance, self.currency),
+                        tolerance=None,
+                        diff_amount=None,
+                    )
+                )
+
             for page in pdf.pages:
                 tables = page.extract_tables()
                 for table in tables:
@@ -123,21 +138,6 @@ class CathayBankPreNov2021Importer(TaiwanImporterMixin, Importer):
                         )
                         entries.append(txn)
 
-            # Add balance assertion
-            last_balance = self._extract_last_balance(pdf)
-            if last_balance is not None and statement_date:
-                balance_date = statement_date.date() + timedelta(days=1)
-                entries.append(
-                    data.Balance(
-                        meta=data.new_metadata(os.path.basename(filepath), 0),
-                        date=balance_date,
-                        account=self.account(filepath),
-                        amount=amount.Amount(last_balance, self.currency),
-                        tolerance=None,
-                        diff_amount=None,
-                    )
-                )
-
         return entries
 
     def _extract_statement_date(self, text: str) -> Optional[datetime]:
@@ -151,7 +151,6 @@ class CathayBankPreNov2021Importer(TaiwanImporterMixin, Importer):
 
     def _extract_last_balance(self, pdf) -> Optional[Decimal]:
         """Extract the last balance found in the transaction tables."""
-        last_balance = None
         for page in reversed(pdf.pages):
             tables = page.extract_tables()
             for table in reversed(tables):

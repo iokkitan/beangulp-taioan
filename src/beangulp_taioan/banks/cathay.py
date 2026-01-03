@@ -94,16 +94,6 @@ class CathayBankImporter(TaiwanImporterMixin, Importer):
                 for page in pdf.pages:
                     all_text += (page.extract_text(layout=True) or "") + "\n"
 
-                # Parse TWD transactions
-                twd_transactions = self._extract_twd_transactions(
-                    all_text, statement_date, filepath
-                )
-                entries.extend(twd_transactions)
-
-                # Parse USD transactions (if any)
-                usd_transactions = self._extract_usd_transactions(all_text, statement_date)
-                entries.extend(usd_transactions)
-
                 # Extract closing balance (last balance in transaction list)
                 closing_balance = self._extract_closing_balance(all_text)
 
@@ -120,6 +110,16 @@ class CathayBankImporter(TaiwanImporterMixin, Importer):
                         diff_amount=None,
                     )
                     entries.append(balance_entry)
+
+                # Parse TWD transactions
+                twd_transactions = self._extract_twd_transactions(
+                    all_text, statement_date, filepath
+                )
+                entries.extend(twd_transactions)
+
+                # Parse USD transactions (if any)
+                usd_transactions = self._extract_usd_transactions(all_text, statement_date)
+                entries.extend(usd_transactions)
 
         except Exception:
             # Log error but don't crash
@@ -278,8 +278,10 @@ class CathayBankImporter(TaiwanImporterMixin, Importer):
         if not description:
             description = "(未提供說明)"
 
+        narration = clean_description(description)
         meta = data.new_metadata(os.path.basename(filepath), 0)
-        meta["original_description"] = description
+        if description != narration:
+            meta["original_description"] = description
 
         # Determine balancing account
         balancing_account = self.income_account if amt > 0 else self.expenses_account
@@ -289,7 +291,7 @@ class CathayBankImporter(TaiwanImporterMixin, Importer):
             date=date.date(),
             flag="*",
             payee=None,
-            narration=clean_description(description),
+            narration=narration,
             tags=set(),
             links=set(),
             postings=[
