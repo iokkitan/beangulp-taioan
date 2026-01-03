@@ -79,3 +79,6 @@ dmypy.json
 
 # Ruff
 .ruff_cache/
+
+# Project
+examples/sample_data/*.pdf

@@ -22,14 +22,24 @@ class CathaybankImporter(TaiwanImporterMixin, Importer):
     交易日期,摘要說明,支出,收入,餘額
     """
 
-    def __init__(self, account: str, currency: str = "TWD"):
+    def __init__(
+        self,
+        account: str,
+        expenses_account: str = "Expenses:Unknown",
+        income_account: str = "Income:Unknown",
+        currency: str = "TWD",
+    ):
         """Initialize the importer.
 
         Args:
             account: The Beancount account to use (e.g., 'Assets:CathayBank:Checking')
+            expenses_account: Default expenses account for categorization
+            income_account: Default income account for categorization
             currency: Currency code (default: TWD)
         """
         self._account = account
+        self.expenses_account = expenses_account
+        self.income_account = income_account
         self.currency = currency
 
     def identify(self, filepath) -> bool:
@@ -71,6 +81,10 @@ class CathaybankImporter(TaiwanImporterMixin, Importer):
 
                 # Create transaction
                 meta = data.new_metadata(os.path.basename(str(filepath)), 0)
+
+                # Determine balancing account
+                balancing_account = self.income_account if amt > 0 else self.expenses_account
+
                 txn = data.Transaction(
                     meta=meta,
                     date=txn_date.date(),
@@ -81,6 +95,7 @@ class CathaybankImporter(TaiwanImporterMixin, Importer):
                     links=set(),
                     postings=[
                         make_posting(self.account(filepath), amount.Amount(amt, self.currency)),
+                        make_posting(balancing_account, amount.Amount(-amt, self.currency)),
                     ],
                 )
                 entries.append(txn)

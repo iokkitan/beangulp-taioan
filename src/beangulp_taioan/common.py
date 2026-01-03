@@ -90,7 +90,7 @@ def make_posting(
 
 class TaiwanImporterMixin:
     """Mixin class with common functionality for Taiwan importers."""
-    
+
     def account(self, filepath: str) -> str:
         return self._account
 

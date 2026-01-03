@@ -9,7 +9,12 @@ import sys
 from pathlib import Path
 
 import beangulp
-from beangulp_taioan.banks import CathaybankImporter, FirstBankImporter, ESunBankImporter
+from beangulp_taioan.banks import (
+    CathaybankImporter,
+    CathayBankPreNov2021Importer,
+    FirstBankImporter,
+    ESunBankImporter,
+)
 from beangulp_taioan.credit_cards import CathayCardImporter, CubCardImporter
 from beangulp_taioan.securities import FubonSecuritiesImporter, CathaySecuritiesImporter
 
@@ -19,17 +24,18 @@ def get_importers():
     return [
         # Banks
         CathaybankImporter("Assets:CathayBank:Checking"),
+        CathayBankPreNov2021Importer("Assets:CathayBank:Checking"),
         FirstBankImporter("Assets:FirstBank:Savings"),
         ESunBankImporter("Assets:ESun:Checking"),
         # Credit Cards
-        CathayCardImporter(account="Liabilities:CathayCard", expenses_account="Expenses:Unknown"),
-        CubCardImporter(account="Liabilities:CTBC:Card", expenses_account="Expenses:Unknown"),
+        # CathayCardImporter(account="Liabilities:CathayCard", expenses_account="Expenses:Unknown"),
+        # CubCardImporter(account="Liabilities:CTBC:Card", expenses_account="Expenses:Unknown"),
         # Securities
-        FubonSecuritiesImporter(
-            account="Assets:Fubon:Securities",
-            cash_account="Assets:Fubon:Cash",
-            fees_account="Expenses:Fees:Securities",
-        ),
+        # FubonSecuritiesImporter(
+        #     account="Assets:Fubon:Securities",
+        #     cash_account="Assets:Fubon:Cash",
+        #     fees_account="Expenses:Fees:Securities",
+        # ),
         CathaySecuritiesImporter(
             account="Assets:Cathay:Securities",
             cash_account="Assets:Cathay:Cash",

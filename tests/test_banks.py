@@ -49,13 +49,18 @@ class TestCathaybankImporter:
         txn = entries[0]
         assert txn.date == date(2024, 1, 5)
         assert "ATM提款" in txn.narration
-        assert len(txn.postings) == 1
+        assert len(txn.postings) == 2
         assert txn.postings[0].units.number == Decimal("-5000")
+        assert txn.postings[1].account == "Expenses:Unknown"
+        assert txn.postings[1].units.number == Decimal("5000")
 
         # Check second transaction (salary)
         txn = entries[1]
         assert txn.date == date(2024, 1, 8)
+        assert len(txn.postings) == 2
         assert txn.postings[0].units.number == Decimal("50000")
+        assert txn.postings[1].account == "Income:Unknown"
+        assert txn.postings[1].units.number == Decimal("-50000")
 
     def test_filename_generation(self, sample_csv):
         """Test filename generation."""
