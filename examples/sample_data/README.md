@@ -13,13 +13,13 @@ This directory contains sample CSV files that demonstrate the expected format fo
 These sample files can be used to test the importers:
 
 ```bash
-python examples/import_example.py
+python examples/import_example.py extract examples/sample_data/
 ```
 
-Or with the beangulp CLI:
+Or with the configuration script:
 
 ```bash
-bean-extract examples/import_config.py examples/sample_data/
+python examples/import_config.py extract examples/sample_data/
 ```
 
 ## Notes

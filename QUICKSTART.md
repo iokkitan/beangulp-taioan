@@ -21,11 +21,11 @@ pip install -e ".[dev]"
 ## Step 2: Try the Example
 
 ```bash
-# Run the included example
-python examples/import_example.py
+# Run the included example to extract transactions
+python examples/import_example.py extract examples/sample_data/
 ```
 
-This will process the sample CSV files in `examples/sample_data/` and create an `output.beancount` file.
+This will process the sample CSV files in `examples/sample_data/` and print the Beancount entries to stdout.
 
 ## Step 3: Test with Your Own Data
 
@@ -36,49 +36,33 @@ Each institution has different export options. Look for:
 - Transaction history
 - Account statements
 
-### Identify which importer to use
-
-```python
-from beangulp_taioan.banks import CathaybankImporter
-
-importer = CathaybankImporter('Assets:MyBank:Checking')
-
-# Check if your file matches
-if importer.identify('path/to/your/file.csv'):
-    print("This importer works for your file!")
-```
-
 ### Create your import config
 
 Create a file called `my_import_config.py`:
 
 ```python
+import beangulp
 from beangulp_taioan.banks import CathaybankImporter
 from beangulp_taioan.credit_cards import CathayCardImporter
 
-CONFIG = [
+IMPORTERS = [
     CathaybankImporter('Assets:TW:CathayBank:Checking'),
     CathayCardImporter(
         account='Liabilities:TW:CathayCard',
         expenses_account='Expenses:Unknown'
     ),
 ]
+
+if __name__ == '__main__':
+    ingest = beangulp.Ingest(IMPORTERS)
+    ingest()
 ```
 
 ### Run the import
 
 ```bash
-# Using beangulp CLI
-bean-extract my_import_config.py ~/Downloads/
-
-# Or using Python
-python -c "
-from beangulp import extract
-from my_import_config import CONFIG
-entries, errors, _ = extract(CONFIG, ['~/Downloads/'])
-for entry in entries:
-    print(entry)
-"
+# Run the script with the 'extract' command
+python my_import_config.py extract ~/Downloads/
 ```
 
 ## Step 4: Develop and Iterate

@@ -73,10 +73,11 @@ for entry in entries:
 Create an `import_config.py` file:
 
 ```python
+import beangulp
 from beangulp_taioan.banks import CathaybankImporter, ESunBankImporter
 from beangulp_taioan.credit_cards import CathayCardImporter
 
-CONFIG = [
+IMPORTERS = [
     CathaybankImporter('Assets:TW:CathayBank:Checking'),
     ESunBankImporter('Assets:TW:ESun:Checking'),
     CathayCardImporter(
@@ -84,19 +85,23 @@ CONFIG = [
         expenses_account='Expenses:Unknown'
     ),
 ]
+
+if __name__ == '__main__':
+    ingest = beangulp.Ingest(IMPORTERS)
+    ingest()
 ```
 
-Then use it with the beangulp CLI:
+Then run it directly to extract transactions:
 
 ```bash
-bean-extract import_config.py path/to/downloads/
+python import_config.py extract path/to/downloads/
 ```
 
 ### 3. Run Example
 
 ```bash
 # Try the included example
-python examples/import_example.py
+python examples/import_example.py extract examples/sample_data/
 ```
 
 ## CSV Format Examples

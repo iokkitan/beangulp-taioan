@@ -53,10 +53,7 @@ source .venv/bin/activate  # macOS/Linux
 
 ```bash
 # Run the example import
-python examples/import_example.py
-
-# Check the output
-cat examples/output.beancount
+python examples/import_example.py extract examples/sample_data/
 ```
 
 ### 3. Run Tests (1 minute)
@@ -176,12 +173,16 @@ python examples/import_example.py
 ### Test with your own CSV files
 1. Export CSV from your bank/card/broker
 2. Place in a directory (e.g., `~/Downloads/`)
-3. Create config file:
+3. Create config file `config.py`:
    ```python
+   import beangulp
    from beangulp_taioan.banks import CathaybankImporter
-   CONFIG = [CathaybankImporter('Assets:MyBank:Checking')]
+   IMPORTERS = [CathaybankImporter('Assets:MyBank:Checking')]
+   if __name__ == '__main__':
+       ingest = beangulp.Ingest(IMPORTERS)
+       ingest()
    ```
-4. Run: `bean-extract config.py ~/Downloads/`
+4. Run: `python config.py extract ~/Downloads/`
 
 ### Debug importer issues
 1. Check if file is identified: `importer.identify(filepath)`

@@ -15,11 +15,9 @@ __all__ = [
     "CathaybankImporter",
     "FirstBankImporter",
     "ESunBankImporter",
-    
     # Credit Cards
     "CathayCardImporter",
     "CubCardImporter",
-    
     # Securities
     "FubonSecuritiesImporter",
     "CathaySecuritiesImporter",

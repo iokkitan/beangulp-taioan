@@ -51,7 +51,7 @@ upload:  ## Upload to PyPI
 	$(PYTHON) -m twine upload dist/*
 
 run-example:  ## Run example import
-	$(PYTHON) examples/import_example.py
+	$(PYTHON) examples/import_example.py extract examples/sample_data/
 
 setup-venv:  ## Create virtual environment
 	$(PYTHON) -m venv .venv
