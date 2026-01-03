@@ -81,4 +81,6 @@ dmypy.json
 .ruff_cache/
 
 # Project
+examples/sample_data/**/*.pdf
 examples/sample_data/*.pdf
+examples/sample_output/

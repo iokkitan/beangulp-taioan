@@ -39,7 +39,9 @@ clean:  ## Clean build artifacts
 	rm -rf *.egg-info
 	rm -rf .pytest_cache/
 	rm -rf .coverage
+	rm -rf examples/sample_output
 	rm -rf htmlcov/
+	rm -rf output/
 	find . -type d -name __pycache__ -exec rm -rf {} +
 	find . -type f -name '*.pyc' -delete
 
@@ -54,6 +56,9 @@ upload:  ## Upload to PyPI
 
 run-example:  ## Run example import
 	$(PYTHON) examples/import_example.py extract examples/sample_data/
+
+run-example-dir:  ## Run example import and save to directory
+	$(PYTHON) examples/import_to_dir.py examples/sample_data/ examples/sample_output
 
 setup-venv:  ## Create virtual environment
 	$(PYTHON) -m venv .venv
